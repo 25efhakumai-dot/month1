@@ -149,6 +149,20 @@
       cursor: not-allowed;
     }
 
+    .search-box {
+      width: 100%;
+      padding: 8px 12px;
+      margin-bottom: 12px;
+      font-size: 14px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      outline: none;
+    }
+
+    .search-box:focus {
+      border-color: #4a90e2;
+    }
+
     .filter-bar {
       display: flex;
       gap: 8px;
@@ -199,6 +213,9 @@
 
     <p class="summary" id="todo-summary"></p>
 
+    <!-- キーワード検索 -->
+    <input type="search" class="search-box" id="search-input" placeholder="タスク名で検索" aria-label="タスク名をキーワードで絞り込む">
+
     <!-- フィルター -->
     <div class="filter-bar" role="group" aria-label="表示するタスクの絞り込み">
       <button type="button" class="filter-btn active" data-filter="all" aria-pressed="true">すべて</button>
@@ -226,6 +243,9 @@
     // 現在のフィルター（"all" | "active" | "done"）
     let currentFilter = "all";
 
+    // 現在の検索キーワード（空文字なら絞り込みなし）
+    let searchKeyword = "";
+
     const form = document.getElementById("todo-form");
     const input = document.getElementById("todo-input");
     const list = document.getElementById("todo-list");
@@ -234,11 +254,18 @@
     const selectAll = document.getElementById("select-all");
     const bulkDeleteBtn = document.getElementById("bulk-delete-btn");
     const filterButtons = document.querySelectorAll(".filter-btn");
+    const searchInput = document.getElementById("search-input");
 
-    // フィルター条件に合うかどうかを判定する
+    // フィルター条件（状態＋キーワード）に合うかどうかを判定する
     function matchesFilter(todo) {
-      if (currentFilter === "active") return !todo.done;
-      if (currentFilter === "done") return todo.done;
+      if (currentFilter === "active" && todo.done) return false;
+      if (currentFilter === "done" && !todo.done) return false;
+
+      // キーワードがタスク名に含まれるか（大文字・小文字は区別しない）
+      const keyword = searchKeyword.trim().toLowerCase();
+      if (keyword !== "" && !todo.text.toLowerCase().includes(keyword)) {
+        return false;
+      }
       return true;
     }
 
@@ -284,9 +311,13 @@
       if (visibleTodos.length === 0) {
         const empty = document.createElement("li");
         empty.className = "empty";
-        empty.textContent = currentFilter === "done"
-          ? "完了したタスクはありません"
-          : "未完了のタスクはありません";
+        if (searchKeyword.trim() !== "") {
+          empty.textContent = `「${searchKeyword.trim()}」に一致するタスクはありません`;
+        } else {
+          empty.textContent = currentFilter === "done"
+            ? "完了したタスクはありません"
+            : "未完了のタスクはありません";
+        }
         list.appendChild(empty);
         return;
       }
@@ -363,6 +394,12 @@
         currentFilter = btn.dataset.filter;
         render();
       });
+    });
+
+    // キーワードで絞り込む（入力するたびに反映）
+    searchInput.addEventListener("input", () => {
+      searchKeyword = searchInput.value;
+      render();
     });
 
     // すべて選択／すべて解除（表示中のタスクのみ）

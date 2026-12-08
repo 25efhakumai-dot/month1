@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>ToDoリスト</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 40px 16px;
+      background: #f2f4f7;
+      font-family: "Helvetica Neue", Arial, "Hiragino Sans", "Meiryo", sans-serif;
+      color: #333;
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 24px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      margin: 0 0 20px;
+      font-size: 24px;
+      text-align: center;
+    }
+
+    .form {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .form input {
+      flex: 1;
+      padding: 10px 12px;
+      font-size: 16px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      outline: none;
+    }
+
+    .form input:focus {
+      border-color: #4a90e2;
+    }
+
+    .form button {
+      padding: 10px 16px;
+      font-size: 16px;
+      color: #fff;
+      background: #4a90e2;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .form button:hover {
+      background: #357abd;
+    }
+
+    .list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+    }
+
+    .item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px;
+      margin-bottom: 8px;
+      background: #fff;
+      border-radius: 8px;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
+    }
+
+    .item-text {
+      flex: 1;
+      cursor: pointer;
+      word-break: break-all;
+    }
+
+    .item.done .item-text {
+      text-decoration: line-through;
+      color: #aaa;
+    }
+
+    .delete-btn {
+      padding: 6px 10px;
+      font-size: 14px;
+      color: #fff;
+      background: #e25c5c;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .delete-btn:hover {
+      background: #c94545;
+    }
+
+    .item-check {
+      width: 18px;
+      height: 18px;
+      margin: 0;
+      cursor: pointer;
+    }
+
+    .bulk-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-size: 14px;
+    }
+
+    .bulk-bar label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .bulk-delete-btn {
+      padding: 6px 10px;
+      font-size: 14px;
+      color: #fff;
+      background: #e25c5c;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .bulk-delete-btn:hover:not(:disabled) {
+      background: #c94545;
+    }
+
+    .bulk-delete-btn:disabled {
+      background: #ccc;
+      cursor: not-allowed;
+    }
+
+    .summary {
+      margin: 0 0 12px;
+      font-size: 14px;
+      color: #666;
+      text-align: right;
+    }
+
+    .empty {
+      text-align: center;
+      color: #999;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>ToDoリスト</h1>
+
+    <form class="form" id="todo-form">
+      <input type="text" id="todo-input" placeholder="タスクを入力してください">
+      <button type="submit">追加</button>
+    </form>
+
+    <p class="summary" id="todo-summary"></p>
+
+    <!-- 一括操作バー -->
+    <div class="bulk-bar" id="bulk-bar">
+      <label>
+        <input type="checkbox" id="select-all">
+        すべて選択
+      </label>
+      <button type="button" class="bulk-delete-btn" id="bulk-delete-btn" disabled>選択したタスクを削除</button>
+    </div>
+
+    <ul class="list" id="todo-list"></ul>
+  </div>
+
+  <script>
+    // タスクを管理する配列
+    // 例: { text: "買い物", done: false, selected: false }
+    let todos = [];
+
+    const form = document.getElementById("todo-form");
+    const input = document.getElementById("todo-input");
+    const list = document.getElementById("todo-list");
+    const summary = document.getElementById("todo-summary");
+    const bulkBar = document.getElementById("bulk-bar");
+    const selectAll = document.getElementById("select-all");
+    const bulkDeleteBtn = document.getElementById("bulk-delete-btn");
+
+    // 配列の内容をもとにリストを描画する
+    function render() {
+      list.innerHTML = "";
+
+      // 完了件数/総件数を表示する
+      const doneCount = todos.filter((todo) => todo.done).length;
+      summary.textContent = `${doneCount}/${todos.length}件完了`;
+
+      // 一括操作バーの状態を更新する
+      const selectedCount = todos.filter((todo) => todo.selected).length;
+      bulkBar.style.display = todos.length === 0 ? "none" : "flex";
+      selectAll.checked = todos.length > 0 && selectedCount === todos.length;
+      selectAll.indeterminate = selectedCount > 0 && selectedCount < todos.length;
+      bulkDeleteBtn.disabled = selectedCount === 0;
+      bulkDeleteBtn.textContent = selectedCount > 0
+        ? `選択したタスクを削除（${selectedCount}件）`
+        : "選択したタスクを削除";
+
+      if (todos.length === 0) {
+        const empty = document.createElement("li");
+        empty.className = "empty";
+        empty.textContent = "タスクはありません";
+        list.appendChild(empty);
+        return;
+      }
+
+      todos.forEach((todo, index) => {
+        const li = document.createElement("li");
+        li.className = "item";
+        if (todo.done) {
+          li.classList.add("done");
+        }
+
+        // 一括削除用の選択チェックボックス
+        const checkbox = document.createElement("input");
+        checkbox.type = "checkbox";
+        checkbox.className = "item-check";
+        checkbox.checked = !!todo.selected;
+        checkbox.setAttribute("aria-label", `「${todo.text}」を選択`);
+        checkbox.addEventListener("change", () => {
+          todos[index].selected = checkbox.checked;
+          render();
+        });
+
+        // タスク名（クリックで完了/未完了を切り替え）
+        const span = document.createElement("span");
+        span.className = "item-text";
+        span.textContent = todo.text;
+        span.addEventListener("click", () => {
+          todos[index].done = !todos[index].done;
+          render();
+        });
+
+        // 削除ボタン
+        const deleteBtn = document.createElement("button");
+        deleteBtn.className = "delete-btn";
+        deleteBtn.textContent = "削除";
+        deleteBtn.addEventListener("click", () => {
+          // 削除してよいか確認する（キャンセルなら何もしない）
+          if (!confirm(`「${todo.text}」を削除してもよろしいですか？`)) {
+            return;
+          }
+          todos.splice(index, 1);
+          render();
+        });
+
+        li.appendChild(checkbox);
+        li.appendChild(span);
+        li.appendChild(deleteBtn);
+        list.appendChild(li);
+      });
+    }
+
+    // タスクを追加する
+    form.addEventListener("submit", (event) => {
+      event.preventDefault(); // ページの再読み込みを防ぐ
+
+      const text = input.value.trim();
+      if (text === "") {
+        return;
+      }
+
+      todos.push({ text: text, done: false, selected: false });
+      input.value = "";
+      render();
+    });
+
+    // すべて選択／すべて解除
+    selectAll.addEventListener("change", () => {
+      todos.forEach((todo) => {
+        todo.selected = selectAll.checked;
+      });
+      render();
+    });
+
+    // 選択したタスクを一括削除する
+    bulkDeleteBtn.addEventListener("click", () => {
+      const selectedCount = todos.filter((todo) => todo.selected).length;
+      if (selectedCount === 0) {
+        return;
+      }
+      if (!confirm(`選択した${selectedCount}件のタスクを削除してもよろしいですか？`)) {
+        return;
+      }
+      todos = todos.filter((todo) => !todo.selected);
+      render();
+    });
+
+    // 初回表示
+    render();
+  </script>
+</body>
+</html>

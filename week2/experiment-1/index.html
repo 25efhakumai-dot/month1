@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>スライドショー</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 40px 16px;
+      background: #f2f4f7;
+      font-family: "Helvetica Neue", Arial, "Hiragino Sans", "Meiryo", sans-serif;
+      color: #333;
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 24px;
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+    }
+
+    h1 {
+      margin: 0 0 20px;
+      font-size: 24px;
+      text-align: center;
+    }
+
+    /* スライダー本体 */
+    .slider {
+      position: relative;
+      overflow: hidden;
+      border-radius: 10px;
+      aspect-ratio: 16 / 9;
+      background: #222;
+      touch-action: pan-y;
+    }
+
+    .track {
+      display: flex;
+      height: 100%;
+      transition: transform 0.5s ease;
+    }
+
+    .slide {
+      flex: 0 0 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 24px 28px;
+      color: #fff;
+      position: relative;
+    }
+
+    .slide img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+    }
+
+    .slide::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(to top, rgba(0, 0, 0, 0.55), transparent 60%);
+      z-index: 1;
+    }
+
+    .slide h2,
+    .slide p {
+      position: relative;
+      z-index: 2;
+      margin: 0;
+    }
+
+    .slide h2 {
+      font-size: 26px;
+      margin-bottom: 6px;
+    }
+
+    .slide p {
+      font-size: 15px;
+      opacity: 0.9;
+    }
+
+    /* 前へ・次へボタン */
+    .arrow {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 3;
+      width: 44px;
+      height: 44px;
+      border: none;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.85);
+      color: #333;
+      font-size: 20px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .arrow:hover {
+      background: #fff;
+    }
+
+    .arrow.prev {
+      left: 12px;
+    }
+
+    .arrow.next {
+      right: 12px;
+    }
+
+    /* 下部コントロール */
+    .controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 16px;
+    }
+
+    .dots {
+      display: flex;
+      gap: 8px;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      padding: 0;
+      border: none;
+      border-radius: 50%;
+      background: #ccc;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.2s;
+    }
+
+    .dot.active {
+      background: #4a90e2;
+      transform: scale(1.2);
+    }
+
+    .counter {
+      font-size: 14px;
+      color: #888;
+    }
+
+    .play {
+      padding: 8px 14px;
+      font-size: 14px;
+      color: #fff;
+      background: #4a90e2;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .play:hover {
+      background: #357abd;
+    }
+
+    .arrow:focus-visible,
+    .dot:focus-visible,
+    .play:focus-visible {
+      outline: 3px solid #4a90e2;
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>スライドショー</h1>
+
+    <div class="slider" id="slider" tabindex="0" aria-roledescription="carousel" aria-label="スライドショー">
+      <div class="track" id="track"></div>
+      <button class="arrow prev" id="prev" aria-label="前のスライド">&#10094;</button>
+      <button class="arrow next" id="next" aria-label="次のスライド">&#10095;</button>
+    </div>
+
+    <div class="controls">
+      <div class="dots" id="dots"></div>
+      <span class="counter" id="counter"></span>
+      <button class="play" id="play">⏸ 停止</button>
+    </div>
+  </div>
+
+  <script>
+    // スライドのデータ（画像URLを差し替えれば好きな写真にできます）
+    const slides = [
+      { title: "山の朝", text: "静かな山あいに朝日が差し込む。", img: "https://picsum.photos/id/1018/1280/720" },
+      { title: "海辺", text: "穏やかな波が打ち寄せる海岸。", img: "https://picsum.photos/id/1015/1280/720" },
+      { title: "森の小道", text: "木漏れ日の中をゆっくり歩く。", img: "https://picsum.photos/id/1043/1280/720" },
+      { title: "街の夜", text: "灯りがともる夜の街並み。", img: "https://picsum.photos/id/1067/1280/720" },
+      { title: "湖畔", text: "鏡のように空を映す湖。", img: "https://picsum.photos/id/1036/1280/720" }
+    ];
+
+    // 画像が読み込めないときの代わりの背景色
+    const fallbackColors = ["#4a90e2", "#50b37e", "#e2a04a", "#8e5ad1", "#d65a7a"];
+
+    const INTERVAL = 4000; // 自動再生の間隔（ミリ秒）
+
+    const slider = document.getElementById("slider");
+    const track = document.getElementById("track");
+    const dotsEl = document.getElementById("dots");
+    const counter = document.getElementById("counter");
+    const playBtn = document.getElementById("play");
+
+    let current = 0;
+    let timer = null;
+    let playing = true;
+
+    // スライドとドットを作る
+    slides.forEach((s, i) => {
+      const slide = document.createElement("div");
+      slide.className = "slide";
+      slide.style.background = fallbackColors[i % fallbackColors.length];
+      slide.setAttribute("aria-roledescription", "slide");
+      slide.setAttribute("aria-label", `${i + 1} / ${slides.length}`);
+
+      const img = document.createElement("img");
+      img.src = s.img;
+      img.alt = s.title;
+      img.onerror = () => img.remove();
+
+      const h2 = document.createElement("h2");
+      h2.textContent = s.title;
+      const p = document.createElement("p");
+      p.textContent = s.text;
+
+      slide.append(img, h2, p);
+      track.appendChild(slide);
+
+      const dot = document.createElement("button");
+      dot.className = "dot";
+      dot.setAttribute("aria-label", `スライド ${i + 1} へ`);
+      dot.addEventListener("click", () => {
+        goTo(i);
+        restart();
+      });
+      dotsEl.appendChild(dot);
+    });
+
+    function goTo(index) {
+      // 端まで行ったら反対側へループ
+      current = (index + slides.length) % slides.length;
+      track.style.transform = `translateX(-${current * 100}%)`;
+      [...dotsEl.children].forEach((d, i) => d.classList.toggle("active", i === current));
+      counter.textContent = `${current + 1} / ${slides.length}`;
+    }
+
+    function next() { goTo(current + 1); }
+    function prev() { goTo(current - 1); }
+
+    function start() {
+      stop();
+      if (playing) timer = setInterval(next, INTERVAL);
+    }
+
+    function stop() {
+      clearInterval(timer);
+      timer = null;
+    }
+
+    // 手動操作したらタイマーをリセット
+    function restart() {
+      start();
+    }
+
+    document.getElementById("next").addEventListener("click", () => { next(); restart(); });
+    document.getElementById("prev").addEventListener("click", () => { prev(); restart(); });
+
+    playBtn.addEventListener("click", () => {
+      playing = !playing;
+      playBtn.textContent = playing ? "⏸ 停止" : "▶ 再生";
+      start();
+    });
+
+    // マウスを乗せている間は一時停止
+    slider.addEventListener("mouseenter", stop);
+    slider.addEventListener("mouseleave", start);
+
+    // キーボード（←→）で操作
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") { next(); restart(); }
+      if (e.key === "ArrowLeft") { prev(); restart(); }
+    });
+
+    // スワイプ操作（スマホ）
+    let startX = null;
+    slider.addEventListener("touchstart", (e) => {
+      startX = e.touches[0].clientX;
+      stop();
+    }, { passive: true });
+    slider.addEventListener("touchend", (e) => {
+      if (startX === null) return;
+      const diff = e.changedTouches[0].clientX - startX;
+      if (Math.abs(diff) > 50) diff < 0 ? next() : prev();
+      startX = null;
+      start();
+    });
+
+    goTo(0);
+    start();
+  </script>
+</body>
+</html>

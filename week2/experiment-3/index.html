@@ -34,12 +34,14 @@
 
     .form {
       display: flex;
+      flex-wrap: wrap;
       gap: 8px;
       margin-bottom: 20px;
     }
 
     .form input {
       flex: 1;
+      min-width: 0;
       padding: 10px 12px;
       font-size: 16px;
       border: 1px solid #ccc;
@@ -49,6 +51,12 @@
 
     .form input:focus {
       border-color: #4a90e2;
+    }
+
+    .form .due-input {
+      flex: 0 0 auto;
+      font-family: inherit;
+      color: #333;
     }
 
     .form button {
@@ -87,6 +95,34 @@
       flex: 1;
       cursor: pointer;
       word-break: break-all;
+    }
+
+    .item-body {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .item-due {
+      font-size: 12px;
+      color: #888;
+    }
+
+    .item-due.overdue {
+      color: #e25c5c;
+      font-weight: bold;
+    }
+
+    .item-due.today {
+      color: #e0901f;
+      font-weight: bold;
+    }
+
+    .item.done .item-due {
+      color: #bbb;
+      font-weight: normal;
     }
 
     .item.done .item-text {
@@ -206,8 +242,10 @@
   <div class="container">
     <h1>ToDoリスト</h1>
 
-    <form class="form" id="todo-form">
-      <input type="text" id="todo-input" placeholder="タスクを入力してください">
+    <!-- novalidate: 日付が途中まで入力されていても、ブラウザの入力チェックで追加が止まらないようにする -->
+    <form class="form" id="todo-form" novalidate>
+      <input type="text" id="todo-input" placeholder="タスクを入力">
+      <input type="date" class="due-input" id="due-input" aria-label="締め切り日（任意）" title="締め切り日（任意）">
       <button type="submit">追加</button>
     </form>
 
@@ -239,6 +277,25 @@
     // Local Storage に保存するときのキー
     const STORAGE_KEY = "todos";
 
+    // 締め切り日が "YYYY-MM-DD" 形式かどうか
+    function isValidDate(value) {
+      return typeof value === "string" && /^\d{4}-\d{2}-\d{2}$/.test(value);
+    }
+
+    // 今日の日付を "YYYY-MM-DD" 形式で返す（ローカル時刻基準）
+    function getToday() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, "0");
+      const d = String(now.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
+
+    // "YYYY-MM-DD" を "YYYY/MM/DD" 表示に変換する
+    function formatDate(value) {
+      return value.replace(/-/g, "/");
+    }
+
     // Local Storage からタスクを読み込む（データがない・壊れている場合は空配列）
     function loadTodos() {
       try {
@@ -248,7 +305,12 @@
         }
         return saved
           .filter((todo) => todo && typeof todo.text === "string")
-          .map((todo) => ({ text: todo.text, done: !!todo.done, selected: false }));
+          .map((todo) => ({
+            text: todo.text,
+            done: !!todo.done,
+            due: isValidDate(todo.due) ? todo.due : "",
+            selected: false,
+          }));
       } catch (error) {
         return [];
       }
@@ -257,7 +319,7 @@
     // タスクを Local Storage に保存する（選択状態は一時的なものなので保存しない）
     function saveTodos() {
       try {
-        const data = todos.map((todo) => ({ text: todo.text, done: todo.done }));
+        const data = todos.map((todo) => ({ text: todo.text, done: todo.done, due: todo.due }));
         localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
       } catch (error) {
         // 容量オーバーやプライベートモードなどで保存できない場合は無視する
@@ -265,7 +327,8 @@
     }
 
     // タスクを管理する配列
-    // 例: { text: "買い物", done: false, selected: false }
+    // 例: { text: "買い物", done: false, due: "2026-12-31", selected: false }
+    // due は締め切り日（未設定なら空文字）
     let todos = loadTodos();
 
     // 現在のフィルター（"all" | "active" | "done"）
@@ -276,6 +339,7 @@
 
     const form = document.getElementById("todo-form");
     const input = document.getElementById("todo-input");
+    const dueInput = document.getElementById("due-input");
     const list = document.getElementById("todo-list");
     const summary = document.getElementById("todo-summary");
     const bulkBar = document.getElementById("bulk-bar");
@@ -353,6 +417,8 @@
         return;
       }
 
+      const today = getToday();
+
       todos.forEach((todo, index) => {
         // フィルターに合わないタスクは表示しない
         if (!matchesFilter(todo)) {
@@ -385,6 +451,27 @@
           render();
         });
 
+        // タスク名と締め切り日をまとめる
+        const body = document.createElement("div");
+        body.className = "item-body";
+        body.appendChild(span);
+
+        if (todo.due) {
+          const due = document.createElement("span");
+          due.className = "item-due";
+          let label = `締め切り: ${formatDate(todo.due)}`;
+          // 未完了のタスクだけ、期限切れ・今日が期限を強調する（文字列比較で日付の前後を判定）
+          if (!todo.done && todo.due < today) {
+            due.classList.add("overdue");
+            label += "（期限切れ）";
+          } else if (!todo.done && todo.due === today) {
+            due.classList.add("today");
+            label += "（今日まで）";
+          }
+          due.textContent = label;
+          body.appendChild(due);
+        }
+
         // 削除ボタン
         const deleteBtn = document.createElement("button");
         deleteBtn.className = "delete-btn";
@@ -399,7 +486,7 @@
         });
 
         li.appendChild(checkbox);
-        li.appendChild(span);
+        li.appendChild(body);
         li.appendChild(deleteBtn);
         list.appendChild(li);
       });
@@ -414,8 +501,10 @@
         return;
       }
 
-      todos.push({ text: text, done: false, selected: false });
+      const due = isValidDate(dueInput.value) ? dueInput.value : "";
+      todos.push({ text: text, done: false, due: due, selected: false });
       input.value = "";
+      dueInput.value = "";
       render();
     });
 

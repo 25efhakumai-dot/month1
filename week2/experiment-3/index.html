@@ -91,6 +91,11 @@
       box-shadow: 0 1px 4px rgba(0, 0, 0, 0.1);
     }
 
+    .item.overdue {
+      background: #fdecec;
+      border-left: 4px solid #e25c5c;
+    }
+
     .item-text {
       flex: 1;
       cursor: pointer;
@@ -419,7 +424,18 @@
 
       const today = getToday();
 
-      todos.forEach((todo, index) => {
+      // 締め切りを過ぎた未完了タスクかどうか
+      const isOverdue = (todo) => !todo.done && todo.due !== "" && todo.due < today;
+
+      // 期限切れのタスクをリストの上部に表示する
+      // （元の配列の順番は変えず、表示順だけ並べ替える。同じグループ内は元の順番を保つ）
+      const entries = todos.map((todo, index) => ({ todo, index }));
+      const sortedEntries = [
+        ...entries.filter(({ todo }) => isOverdue(todo)),
+        ...entries.filter(({ todo }) => !isOverdue(todo)),
+      ];
+
+      sortedEntries.forEach(({ todo, index }) => {
         // フィルターに合わないタスクは表示しない
         if (!matchesFilter(todo)) {
           return;
@@ -429,6 +445,9 @@
         li.className = "item";
         if (todo.done) {
           li.classList.add("done");
+        }
+        if (isOverdue(todo)) {
+          li.classList.add("overdue");
         }
 
         // 一括削除用の選択チェックボックス

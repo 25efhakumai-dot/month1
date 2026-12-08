@@ -236,9 +236,37 @@
   </div>
 
   <script>
+    // Local Storage に保存するときのキー
+    const STORAGE_KEY = "todos";
+
+    // Local Storage からタスクを読み込む（データがない・壊れている場合は空配列）
+    function loadTodos() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (!Array.isArray(saved)) {
+          return [];
+        }
+        return saved
+          .filter((todo) => todo && typeof todo.text === "string")
+          .map((todo) => ({ text: todo.text, done: !!todo.done, selected: false }));
+      } catch (error) {
+        return [];
+      }
+    }
+
+    // タスクを Local Storage に保存する（選択状態は一時的なものなので保存しない）
+    function saveTodos() {
+      try {
+        const data = todos.map((todo) => ({ text: todo.text, done: todo.done }));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+      } catch (error) {
+        // 容量オーバーやプライベートモードなどで保存できない場合は無視する
+      }
+    }
+
     // タスクを管理する配列
     // 例: { text: "買い物", done: false, selected: false }
-    let todos = [];
+    let todos = loadTodos();
 
     // 現在のフィルター（"all" | "active" | "done"）
     let currentFilter = "all";
@@ -276,6 +304,9 @@
 
     // 配列の内容をもとにリストを描画する
     function render() {
+      // タスクが変わるたびに render() が呼ばれるので、ここで保存する
+      saveTodos();
+
       list.innerHTML = "";
 
       // 完了件数/総件数を表示する

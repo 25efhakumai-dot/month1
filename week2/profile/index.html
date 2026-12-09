@@ -56,6 +56,14 @@
       background-color: #fff7fa;
       border-radius: 12px;
       box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      transition: transform 0.25s ease, box-shadow 0.25s ease, background-color 0.25s ease;
+    }
+
+    /* ホバー時：少し浮き上がって影を濃くする */
+    .like-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 10px 20px rgba(214, 96, 138, 0.25);
+      background-color: #ffeef4;
     }
 
     .like-card h2 {
@@ -84,11 +92,11 @@
   <script>
     // 好きな事のデータ（ここを書き換えると内容が変わります）
     const likes = [
-      { title: "読書", description: "小説やエッセイを読むのが好きです。寝る前の読書が日課です。" },
-      { title: "音楽", description: "J-POPからジャズまで幅広く聴きます。ライブにもよく行きます。" },
-      { title: "カフェ巡り", description: "おしゃれなカフェを探して休日に散歩するのが楽しみです。" },
-      { title: "料理", description: "新しいレシピに挑戦するのが好きです。得意料理はパスタ。" },
-      { title: "旅行", description: "知らない街を歩いて、その土地の食べ物を味わうのが好きです。" }
+      { title: "読書", description: "中国のファンタジー小説が好き。" },
+      { title: "音楽", description: "学生オケに所属。普段はKPOP・JPOPを聴く。" },
+      { title: "勉強", description: "カフェで勉強。TOEICの勉強や大学レポ。" },
+      { title: "美容", description: "メイクは魔法。美顔器で毎日エステ気分。" },
+      { title: "旅行", description: "おいしいものをいっぱい食べる。北海道でカニ食べ放題したい。" }
     ];
 
     const likeList = document.getElementById("likeList");

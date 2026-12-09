@@ -38,17 +38,16 @@
       color: #d6608a;
     }
 
-    /* 好きな事カードの並び：560px ÷ (180px + 10px) → 3枚で折り返す */
+    /* 好きな事カードの並び：CSS Gridで 180px × 3列 のカードグリッド */
     .like-list {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: center;
+      display: grid;
+      grid-template-columns: repeat(3, 180px); /* 1行に3枚、4枚目以降は次の行へ */
+      justify-content: center; /* グリッド全体をメインカードの中央に配置 */
       gap: 10px;
     }
 
-    /* 好きな事カード */
+    /* 好きな事カード（幅はグリッドの列幅180pxで決まる） */
     .like-card {
-      width: 180px;
       padding: 16px 12px;
       display: flex;
       flex-direction: column;

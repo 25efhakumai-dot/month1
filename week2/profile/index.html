@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>好きな事まとめ</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-color: #ffe4ec; /* 薄いピンク */
+      font-family: "Hiragino Kaku Gothic ProN", "Meiryo", sans-serif;
+      color: #444;
+      padding: 40px 0;
+    }
+
+    /* 中央の大きなカード */
+    .main-card {
+      width: 600px;
+      padding: 20px;
+      background-color: #fff;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
+
+    .main-card h1 {
+      text-align: center;
+      font-size: 24px;
+      margin-bottom: 20px;
+      color: #d6608a;
+    }
+
+    /* 好きな事カードの並び：560px ÷ (180px + 10px) → 3枚で折り返す */
+    .like-list {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    /* 好きな事カード */
+    .like-card {
+      width: 180px;
+      padding: 16px 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background-color: #fff7fa;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+    }
+
+    .like-card h2 {
+      font-size: 16px;
+      margin-bottom: 10px;
+    }
+
+    .like-card img {
+      width: 140px;
+      border-radius: 8px;
+      margin-bottom: 10px;
+    }
+
+    .like-card p {
+      font-size: 13px;
+      line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+  <div class="main-card">
+    <h1>私の好きな事</h1>
+    <div class="like-list" id="likeList"></div>
+  </div>
+
+  <script>
+    // 好きな事のデータ（ここを書き換えると内容が変わります）
+    const likes = [
+      { title: "読書", description: "小説やエッセイを読むのが好きです。寝る前の読書が日課です。" },
+      { title: "音楽", description: "J-POPからジャズまで幅広く聴きます。ライブにもよく行きます。" },
+      { title: "カフェ巡り", description: "おしゃれなカフェを探して休日に散歩するのが楽しみです。" },
+      { title: "料理", description: "新しいレシピに挑戦するのが好きです。得意料理はパスタ。" },
+      { title: "旅行", description: "知らない街を歩いて、その土地の食べ物を味わうのが好きです。" }
+    ];
+
+    const likeList = document.getElementById("likeList");
+
+    likes.forEach(function (like) {
+      const card = document.createElement("div");
+      card.className = "like-card";
+
+      const title = document.createElement("h2");
+      title.textContent = like.title;
+
+      const img = document.createElement("img");
+      img.src = "https://placehold.jp/f8bbd0/ffffff/140x100.png?text=" + encodeURIComponent(like.title);
+      img.alt = like.title;
+
+      const description = document.createElement("p");
+      description.textContent = like.description;
+
+      card.appendChild(title);
+      card.appendChild(img);
+      card.appendChild(description);
+      likeList.appendChild(card);
+    });
+  </script>
+</body>
+</html>

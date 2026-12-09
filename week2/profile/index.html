@@ -80,6 +80,23 @@
     .like-card p {
       font-size: 13px;
       line-height: 1.6;
+      margin-bottom: 12px; /* 説明文とバッジの間隔 */
+    }
+
+    /* ジャンルバッジ：カードの一番下に配置 */
+    .genre-badge {
+      margin-top: auto; /* 残りの余白を上に取って、カードの最下部に寄せる */
+      padding: 4px 12px;
+      font-size: 12px;
+      color: #fff;
+      background-color: #e87fa3;
+      border-radius: 999px;
+      transition: background-color 0.2s ease;
+    }
+
+    /* ホバー時：色を少し暗くする（影はなし） */
+    .genre-badge:hover {
+      background-color: #d6608a;
     }
   </style>
 </head>
@@ -92,11 +109,11 @@
   <script>
     // 好きな事のデータ（ここを書き換えると内容が変わります）
     const likes = [
-      { title: "読書", description: "中国のファンタジー小説が好き。" },
-      { title: "音楽", description: "学生オケに所属。普段はKPOP・JPOPを聴く。" },
-      { title: "勉強", description: "カフェで勉強。TOEICの勉強や大学レポ。" },
-      { title: "美容", description: "メイクは魔法。美顔器で毎日エステ気分。" },
-      { title: "旅行", description: "おいしいものをいっぱい食べる。北海道でカニ食べ放題したい。" }
+      { title: "読書", description: "中国のファンタジー小説が好き。", genre: "インドア" },
+      { title: "音楽", description: "学生オケに所属。普段はKPOP・JPOPを聴く。", genre: "エンタメ" },
+      { title: "勉強", description: "カフェで勉強。TOEICの勉強や大学レポ。", genre: "自分磨き" },
+      { title: "美容", description: "メイクは魔法。美顔器で毎日エステ気分。", genre: "自分磨き" },
+      { title: "旅行", description: "おいしいものをいっぱい食べる。北海道でカニ食べ放題したい。", genre: "アウトドア" }
     ];
 
     const likeList = document.getElementById("likeList");
@@ -115,9 +132,14 @@
       const description = document.createElement("p");
       description.textContent = like.description;
 
+      const badge = document.createElement("span");
+      badge.className = "genre-badge";
+      badge.textContent = like.genre;
+
       card.appendChild(title);
       card.appendChild(img);
       card.appendChild(description);
+      card.appendChild(badge);
       likeList.appendChild(card);
     });
   </script>

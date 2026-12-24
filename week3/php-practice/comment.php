@@ -24,8 +24,8 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     if ($name === "") {
         echo "名前を入力してください。";
     } else {
-        echo "<p>" . $name . "さんのコメント:</p>";
-        echo "<p>" . $comment . "</p>";
+        echo "<p>" . htmlspecialchars($name, ENT_QUOTES, "UTF-8") . "さんのコメント:</p>";
+        echo "<p>" . htmlspecialchars($comment, ENT_QUOTES, "UTF-8") . "</p>";
     }
 }
 ?>

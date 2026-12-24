@@ -18,12 +18,12 @@
 
 <?php
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $name    = $_POST["name"];
-    $comment = $_POST["comment"];
+    $name    = $_POST["name"];  //nameにPOSTのnameに入力された値を代入する
+    $comment = $_POST["comment"];   //commentにPOSTのcommentに入力された値を代入する
 
-    if ($name === "") {
+    if ($name === "") {     //nameが空のとき
         echo "名前を入力してください。";
-    } elseif (trim($comment) === "") {
+    } elseif (trim($comment) === "") {      //commetが空のとき
         echo "コメントを入力してください。";
     } else {
         echo "<p>" . htmlspecialchars($name, ENT_QUOTES, "UTF-8") . "さんのコメント:</p>";

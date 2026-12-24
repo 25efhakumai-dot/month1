@@ -21,7 +21,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     $name    = $_POST["name"];
     $comment = $_POST["comment"];
 
-    if ($name = "") {
+    if ($name === "") {
         echo "名前を入力してください。";
     } else {
         echo "<p>" . $name . "さんのコメント:</p>";

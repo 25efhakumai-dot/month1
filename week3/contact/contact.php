@@ -5,6 +5,9 @@ function h($str)
     return htmlspecialchars($str, ENT_QUOTES, 'UTF-8');
 }
 
+// メッセージの字数上限
+const MESSAGE_MAX_LENGTH = 200;
+
 // 入力値と エラーメッセージの初期化
 $name    = '';
 $email   = '';
@@ -38,6 +41,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if ($message === '') {
         $errors['message'] = 'メッセージを入力してください。';
+    } elseif (iconv_strlen(str_replace("\r\n", "\n", $message), 'UTF-8') > MESSAGE_MAX_LENGTH) {
+        // 改行は \r\n で送られてくるため、1文字として数えるよう \n にそろえている
+        $errors['message'] = '字数上限を超えています';
     }
 
     // エラーが1つもなければ送信成功

@@ -17,17 +17,15 @@
 </form>
 
 <?php
-if ($_SERVER["REQUEST_METHOD"] === "POST") {
-    $name    = $_POST["name"];  //nameにPOSTのnameに入力された値を代入する
-    $comment = $_POST["comment"];   //commentにPOSTのcommentに入力された値を代入する
+if ($_SERVER["REQUEST_METHOD"] == "POST") {
+    $name    = $_POST["name"];
+    $comment = $_POST["comment"];
 
-    if ($name === "") {     //nameが空のとき
+    if ($name = "") {
         echo "名前を入力してください。";
-    } elseif (trim($comment) === "") {      //commetが空のとき
-        echo "コメントを入力してください。";
     } else {
-        echo "<p>" . htmlspecialchars($name, ENT_QUOTES, "UTF-8") . "さんのコメント:</p>";
-        echo "<p>" . htmlspecialchars($comment, ENT_QUOTES, "UTF-8") . "</p>";
+        echo "<p>" . $name . "さんのコメント:</p>";
+        echo "<p>" . $comment . "</p>";
     }
 }
 ?>

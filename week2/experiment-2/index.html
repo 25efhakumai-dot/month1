@@ -11,42 +11,33 @@
 
     body {
       margin: 0;
-      padding: 40px 16px;
-      font-family: "Helvetica Neue", Arial, "Hiragino Sans", "Meiryo", sans-serif;
-      background: #f2f4f7;
-      color: #333;
-      line-height: 1.7;
-    }
-
-    .profile {
-      max-width: 560px;
-      margin: 0 auto;
-      background: #fff;
-      border-radius: 12px;
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
-      overflow: hidden;
-    }
-
-    .profile-header {
-      padding: 40px 24px 24px;
-      text-align: center;
-      background: #3d4070;
-      color: #fff;
-    }
-
-    .avatar {
-      width: 96px;
-      height: 96px;
-      margin: 0 auto 16px;
-      border-radius: 50%;
-      border: 3px solid #fff;
-      background: #e3e5f0;
-      color: #3d4070;
-      font-size: 36px;
-      font-weight: bold;
+      min-height: 100vh;
+      padding: 16px;
       display: flex;
       align-items: center;
       justify-content: center;
+      background: #f0f0f0;
+      font-family: "Helvetica Neue", Arial, "Hiragino Sans", "Meiryo", sans-serif;
+      color: #333;
+    }
+
+    .card {
+      width: 400px;
+      max-width: 100%;
+      padding: 40px 32px;
+      text-align: center;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+    }
+
+    .avatar {
+      display: block;
+      width: 100px;
+      height: 100px;
+      margin: 0 auto 16px;
+      border-radius: 50%;
+      object-fit: cover;
     }
 
     .name {
@@ -54,135 +45,49 @@
       font-size: 24px;
     }
 
-    .role {
-      margin: 4px 0 0;
+    .comment {
+      margin: 8px 0 24px;
       font-size: 14px;
-      opacity: 0.85;
+      line-height: 1.7;
+      color: #666;
     }
 
-    .profile-body {
-      padding: 24px;
-    }
-
-    section + section {
-      margin-top: 28px;
-    }
-
-    h2 {
-      margin: 0 0 12px;
-      padding-bottom: 6px;
-      font-size: 16px;
-      color: #3d4070;
-      border-bottom: 2px solid #e3e5f0;
-    }
-
-    p {
-      margin: 0;
-    }
-
-    .tags {
+    .skills {
       display: flex;
       flex-wrap: wrap;
+      justify-content: center;
       gap: 8px;
       margin: 0;
       padding: 0;
       list-style: none;
     }
 
-    .tags li {
-      padding: 4px 12px;
+    .skills li {
+      padding: 4px 14px;
       font-size: 13px;
       border-radius: 999px;
-      background: #e3e5f0;
+      background: #e8eaf6;
       color: #3d4070;
-    }
-
-    dl {
-      display: grid;
-      grid-template-columns: 6em 1fr;
-      gap: 8px 12px;
-      margin: 0;
-    }
-
-    dt {
-      font-weight: bold;
-      color: #666;
-    }
-
-    dd {
-      margin: 0;
-    }
-
-    .links {
-      display: flex;
-      gap: 12px;
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-
-    .links a {
-      display: inline-block;
-      padding: 8px 20px;
-      border-radius: 6px;
-      background: #3d4070;
-      color: #fff;
-      text-decoration: none;
-      font-size: 14px;
-    }
-
-    .links a:hover {
-      background: #2c2f55;
     }
   </style>
 </head>
 <body>
-  <main class="profile">
-    <header class="profile-header">
-      <div class="avatar" aria-hidden="true">Y</div>
-      <h1 class="name">山田 太郎</h1>
-      <p class="role">Web エンジニア見習い</p>
-    </header>
-
-    <div class="profile-body">
-      <section>
-        <h2>自己紹介</h2>
-        <p>
-          はじめまして。HTML・CSS・JavaScript を勉強中です。
-          小さな Web アプリを作りながら、使いやすい画面づくりを学んでいます。
-        </p>
-      </section>
-
-      <section>
-        <h2>基本情報</h2>
-        <dl>
-          <dt>出身</dt>
-          <dd>東京都</dd>
-          <dt>趣味</dt>
-          <dd>読書、カフェ巡り、散歩</dd>
-          <dt>好きな言葉</dt>
-          <dd>継続は力なり</dd>
-        </dl>
-      </section>
-
-      <section>
-        <h2>スキル</h2>
-        <ul class="tags">
-          <li>HTML</li>
-          <li>CSS</li>
-          <li>JavaScript</li>
-          <li>Git</li>
-        </ul>
-      </section>
-
-      <section>
-        <h2>リンク</h2>
-        <ul class="links">
-          <li><a href="#">GitHub</a></li>
-          <li><a href="#">ブログ</a></li>
-        </ul>
-      </section>
-    </div>
+  <main class="card">
+    <img class="avatar" src="https://placehold.jp/100x100.png" alt="山田 太郎のアイコン">
+    <h1 class="name">山田 太郎</h1>
+    <p class="comment">HTML・CSS・JavaScript を勉強中です。</p>
+    <ul class="skills" id="skills"></ul>
   </main>
+
+  <script>
+    const skills = ["HTML", "CSS", "JavaScript", "Git"];
+
+    const list = document.getElementById("skills");
+    skills.forEach((skill) => {
+      const item = document.createElement("li");
+      item.textContent = skill;
+      list.appendChild(item);
+    });
+  </script>
 </body>
 </html>

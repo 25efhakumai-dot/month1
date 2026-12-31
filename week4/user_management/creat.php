@@ -1,6 +1,6 @@
+<?php
 //ユーザー登録
 
-<?php
 
 //db.php読み込み
 require_once 'db.php';

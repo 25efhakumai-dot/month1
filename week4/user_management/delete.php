@@ -1,5 +1,6 @@
-//ユーザー削除
 <?php
+//ユーザー削除
+
 require_once 'db.php';
 
 $id = $_GET['id'] ?? '';

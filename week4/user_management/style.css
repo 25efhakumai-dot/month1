@@ -1,0 +1,111 @@
+/* 幅の計算に余白と枠線を含める */
+* {
+    box-sizing: border-box;
+}
+
+/* ページ全体：中央ぞろえ */
+body {
+    font-family: sans-serif;
+    max-width: 1000px;
+    margin: 0 auto;      /* 左右の余白を自動にして中央に置く */
+    padding: 20px;
+    text-align: center;  /* 文字を中央ぞろえにする */
+}
+
+/* ユーザー一覧の表 */
+table {
+    width: 100%;                /* 画面の幅に合わせて伸び縮みする */
+    margin: 20px auto;
+    border-collapse: collapse;  /* 隣り合う枠線を1本にまとめる */
+}
+
+th,
+td {
+    padding: 10px;
+    border: 1px solid #ccc;
+    text-align: center;
+}
+
+th {
+    background-color: #f2f2f2;
+    white-space: nowrap;        /* 見出しは折り返さない */
+}
+
+td {
+    overflow-wrap: anywhere;    /* 長いメールアドレスなどを折り返す */
+}
+
+/* 1列目（ID）は途中で折り返さない */
+td:first-child {
+    white-space: nowrap;
+}
+
+/* 登録・編集画面：「← 一覧に戻る」をカードの左端にそろえる */
+a[href="index.php"] {
+    display: block;
+    max-width: 480px;    /* カードと同じ幅 */
+    margin: 0 auto;
+    text-align: left;
+}
+
+/* 入力項目をのせるカード */
+form {
+    position: relative;       /* ボタンの位置の基準にする */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;  /* カードの中で上下の中央に置く */
+    align-items: center;      /* カードの中で左右の中央に置く */
+    width: 100%;
+    max-width: 480px;
+    aspect-ratio: 2 / 1;      /* 縦を横の半分の長さにする */
+    margin: 20px auto 70px;   /* 下は、カードの外に出すボタンの分をあける */
+    padding: 24px;
+    background-color: #f2f2f2;
+}
+
+/* 入力項目：左に項目名、右にテキストボックスを置く */
+form label {
+    display: grid;
+    grid-template-columns: 6em 1fr;  /* 項目名・テキストボックス（残りの幅いっぱいまで伸ばす） */
+    align-items: center;             /* 項目名とテキストボックスの上下の中央をそろえる */
+    width: 100%;
+    text-align: left;
+}
+
+form input {
+    width: 100%;
+    min-width: 0;
+}
+
+/* 登録・更新ボタン：カードの下（外側）の中央に置く */
+form button {
+    position: absolute;
+    top: calc(100% + 20px);      /* カードの下端から20px下 */
+    left: 50%;
+    transform: translateX(-50%); /* ボタンの幅の半分だけ戻して中央にする */
+}
+
+/* ボタンの前の改行を消し、入力項目を上下の中央に置く */
+form br:last-of-type {
+    display: none;
+}
+
+/* 画面の幅が600px以下のとき（スマートフォンなど） */
+@media (max-width: 600px) {
+    body {
+        padding: 10px;
+    }
+
+    h1 {
+        font-size: 1.4rem;
+    }
+
+    table {
+        font-size: 0.75rem;
+    }
+
+    th,
+    td {
+        padding: 6px 4px;
+    }
+}

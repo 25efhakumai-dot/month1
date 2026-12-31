@@ -1,6 +1,7 @@
+<?php
 //ユーザー編集
 
-<?php
+
 require_once 'db.php';
 
 $id    = $_GET['id'] ?? '';

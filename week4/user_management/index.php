@@ -1,6 +1,6 @@
+<?php
 //ユーザー一覧
 
-<?php
 
 //db.php読み込み
 require_once 'db.php';
@@ -17,13 +17,14 @@ $result = $conn->query($query);
 <html>
 
     <head>
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
         <title>ユーザー管理システム</title>
         <link rel="stylesheet" href="style.css">
     </head>
 
     <body>
         <h1>ユーザー一覧</h1>
-        <a href="create.php">新規ユーザー登録</a>
+        <a href="creat.php">新規ユーザー登録</a>
 
         <table>
 
@@ -36,12 +37,12 @@ $result = $conn->query($query);
                     <th>登録日</th>
                     <th>操作</th>
                 </tr>
-            </thread>
+            </thead>
 
             <tbody>
                 <?php while ($row = $result->fetch_assoc()): ?>
                 <tr>
-                    <td><?php echo $row['id']; ?></tr>
+                    <td><?php echo $row['id']; ?></td>
                     <td><?php echo htmlspecialchars($row['username']); ?></td>
                     <td><?php echo htmlspecialchars($row['email']); ?></td>
                     <td><?php echo $row['age']; ?></td>
